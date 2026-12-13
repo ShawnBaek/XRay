@@ -1,8 +1,34 @@
-# XRay
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme-design/cover-dark.png">
+  <img src="docs/readme-design/cover.png" width="936" alt="XRay">
+</picture>
 
-See concrete UIKit controller, UIView and SwiftUI type names on screen. XRay draws live outlines, captures annotated images, and compares Xcode previews with saved Figma designs. UIKit names are automatic; SwiftUI types are recorded where you attach `.preview()`, `.xray()` or `.xrayView()`.
+**Which view am I looking at?**
 
-**iOS / iPadOS 17+ · Swift 6 · Swift Package Manager · MIT**
+XRay draws the view’s outline and type name right on the screen. You can also compare an Xcode preview with a saved Figma design.
+
+<p><a href="#install-and-run-the-example">Install</a> · <a href="#start-with-one-line">SwiftUI and UIKit</a> · <a href="#xcode-previews">Xcode previews</a> · <a href="#lldb">LLDB</a> · <a href="#migrating-from-1x">Migrate from 1.x</a></p>
+
+## Inspect a screen
+
+Add XRay to your app target. In a Debug build, attach `.xray()` to the root view in your window.
+
+```swift
+import SwiftUI
+import XRay
+
+@main
+struct ExampleApp: App {
+    var body: some Scene {
+        WindowGroup { ContentView().xray() }
+    }
+}
+```
+
+Take a screenshot to show the outlines for five seconds. The first screenshot triggers the overlay. Use `capture()` to save an annotated image.
+
+**iOS and iPadOS 17+ · Swift 6 · Swift Package Manager · MIT**  
+UIKit names are automatic. Mark SwiftUI views with `.preview()`, `.xray()` or `.xrayView()` to record their types. Inspection is inactive in Release builds.
 
 <p>
   <img src="docs/images/uikit-capture.png" width="260" alt="UIKit screen showing automatic UIView class names">
@@ -10,6 +36,27 @@ See concrete UIKit controller, UIView and SwiftUI type names on screen. XRay dra
 </p>
 
 XRay 2.0 replaces the 1.x API. The examples below describe 2.0.0 and later; 1.x tags use the [legacy API](#migrating-from-1x).
+
+## Start with one line
+
+Use the SwiftUI example [above](#inspect-a-screen) for each window. For UIKit, install it on your scene's window after creating it. XRay automatically shows each rendered `UIView` subclass name, such as `UILabel` or your own `ProfileHeaderView`. This works with storyboard and programmatic roots, including hosted SwiftUI:
+
+```swift
+import UIKit
+import XRay
+
+func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+           options connectionOptions: UIScene.ConnectionOptions) {
+    // A storyboard supplies this window; programmatic apps create theirs first.
+    if let window {
+        XRay.install(in: window)
+    }
+}
+```
+
+Take a device screenshot to show annotations for five seconds. Apple delivers the notification **after** taking the screenshot, so that first image does not contain the new overlay. Use `capture()` or LLDB to save an annotated image directly.
+
+Installation is retained once per window. Repeated installation updates its configuration. Call `XRay.uninstall(from: window)` to remove it. SwiftUI installations last while at least one `.xray()` root is attached to that window.
 
 ## Xcode previews
 
@@ -92,44 +139,6 @@ Read [Previewing](Sources/XRay/XRay.docc/Previewing.md) and the
 explicit design updates, authentication boundaries and packaging. The `.docc`
 catalog is also available through Xcode's Build Documentation command.
 [Preview validation](docs/PreviewValidation.md) records the checks and remaining limits.
-
-## Start with one line
-
-For a SwiftUI app, attach XRay to each window's root. This installs inspection and records the root's type name, `ContentView`:
-
-```swift
-import SwiftUI
-import XRay
-
-@main
-struct ExampleApp: App {
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-                .xray()
-        }
-    }
-}
-```
-
-For UIKit, install it on your scene's window after creating it. XRay automatically shows each rendered `UIView` subclass name, such as `UILabel` or your own `ProfileHeaderView`. This works with storyboard and programmatic roots, including hosted SwiftUI:
-
-```swift
-import UIKit
-import XRay
-
-func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
-           options connectionOptions: UIScene.ConnectionOptions) {
-    // A storyboard supplies this window; programmatic apps create theirs first.
-    if let window {
-        XRay.install(in: window)
-    }
-}
-```
-
-Take a device screenshot to show annotations for five seconds. Apple delivers the notification **after** taking the screenshot, so that first image does not contain the new overlay. Use `capture()` or LLDB to save an annotated image directly.
-
-Installation is retained once per window. Repeated installation updates its configuration. Call `XRay.uninstall(from: window)` to remove it. SwiftUI installations last while at least one `.xray()` root is attached to that window.
 
 ## Inspect from any descendant
 
